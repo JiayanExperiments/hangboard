@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Hangboard</title>
+<meta name="description" content="A gentle hangboard timer and training log for new climbers.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10325c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hangboard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+/* Colours: change these to restyle the app */
+:root{color-scheme:dark;--bg:#10325c;--panel:#1a4270;--soft:#1f4b7d;--line:#2c5788;--mute:#bdd2e8;--go:#5fd3e0;--dark:#07253f;--rest:#4a6fa5}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#app{position:relative;max-width:430px;margin:auto;min-height:100vh;min-height:100dvh}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:18px;padding:calc(18px + env(safe-area-inset-top)) 22px 0}
+main.tabs .end{padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.15;margin:0}h2{font-size:22px;line-height:1.25;margin:0}p{margin:0}
+.m{color:var(--mute);font-size:16px}.c{text-align:center}
+svg.board,svg.climber{display:block;width:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go,.b2{display:block;width:100%;min-height:58px;border-radius:18px;padding:14px;font-weight:700;font-size:20px;background:var(--go);color:var(--dark)}
+.b2{background:var(--soft);color:#fff;font-size:17px;min-height:54px}
+.link{color:var(--go);font-weight:700;min-height:44px;padding:8px 0;text-align:left}
+.end{margin-top:auto;display:grid;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(18px + env(safe-area-inset-bottom))}
+.pn{background:var(--panel);border-radius:20px;padding:16px 18px}.pn.l{padding-block:4px}
+.tk{display:flex;gap:14px;align-items:center;width:100%;min-height:52px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}.tk:last-child{border:0}
+.tk i{flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #6f9ac6;display:grid;place-items:center}.tk i svg{opacity:0}
+[aria-checked=true] i{background:var(--go);border-color:var(--go)}[aria-checked=true] i svg{opacity:1}
+nav{display:grid;grid-template-columns:repeat(3,1fr);margin:0 -22px;border-top:1px solid var(--line)}
+nav button{min-height:50px;color:var(--mute);font-size:16px}nav [aria-current]{color:var(--go);font-weight:700}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:15px;color:var(--mute);margin-top:6px}
+.wk i{display:grid;place-items:center;width:36px;height:36px;margin:4px auto 0;border-radius:50%;background:var(--soft);font-style:normal;color:#fff}.wk .f{background:var(--go);color:var(--dark);font-weight:700}.wk .o{background:none;border:2px dashed var(--go)}
+.o4{display:grid;gap:12px}.o4 button{background:var(--soft);border-radius:18px;padding:14px 18px;text-align:left}.o4 b{display:block;font-size:20px}.o4 span{color:var(--mute);font-size:16px}
+.o4 [aria-checked=true]{background:var(--go);color:var(--dark)}.o4 [aria-checked=true] span{color:var(--dark)}
+label{display:grid;gap:6px}input,textarea{font:inherit;color:#fff;background:var(--soft);border:0;border-radius:14px;padding:13px 16px;width:100%;min-height:50px}::placeholder{color:var(--mute);opacity:1}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:12px}.st b{display:block;font-size:44px;line-height:1;color:var(--go)}
+/* Training: the whole screen changes colour, so it can be read from the board */
+main.run{height:100vh;height:100dvh;gap:10px;user-select:none;-webkit-user-select:none}
+main.hold{background:var(--go);color:var(--dark)}main.rest{background:var(--rest)}main.run .end{background:none;position:static;padding:0}main.run{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.top{font-weight:700;font-size:19px;text-align:center}.mid{margin-block:auto;display:grid;gap:clamp(10px,3.2vh,28px)}
+.ph{font-size:46px;font-weight:700;text-align:center;line-height:1.1}
+.big{font-size:min(230px,30vh);line-height:.88;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.big.long{font-size:min(150px,20vh)}
+.d{display:flex;gap:12px;justify-content:center}.d i{width:18px;height:18px;border-radius:50%;border:3px solid currentColor}.d .f{background:currentColor}
+.tip{font-size:21px;text-align:center;min-height:2.9em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two button,.run .b2{background:#0000002b;color:inherit;border-radius:18px;min-height:62px;font-weight:700}
+.bk{display:flex;align-items:center;gap:7px;width:max-content;min-height:44px;border-radius:22px;padding:0 16px 0 11px;background:var(--soft);font-weight:700}
+.run .bk{background:#0000002b}.bar{display:grid;grid-template-columns:92px 1fr 92px;align-items:center}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;border-radius:16px;padding:0 18px;background:var(--soft);font-size:18px}.rw span{color:var(--mute);font-size:16px}
+/* Opening animation */
+#stage{position:absolute;inset:0;z-index:5;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+#hint{position:absolute;z-index:6;inset:auto 0 calc(26px + env(safe-area-inset-bottom));text-align:center;color:#8fb0d6;font-size:15px;pointer-events:none}
+main.in>*{transition:opacity .5s,transform .5s}main.in>.board{transition:none}main.wait>*{opacity:0;transform:translateY(10px)}main.wait>.board{opacity:0;transform:none}
+#ask{position:fixed;inset:0;z-index:9;background:#04142699;display:grid;align-items:end}#ask>div{max-height:92vh;overflow:auto;width:100%;max-width:430px;margin:auto auto 0;background:var(--panel);border-radius:24px 24px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px}
+#toast{position:fixed;z-index:8;inset:auto 16px calc(84px + env(safe-area-inset-bottom));max-width:398px;margin:auto;background:#fff;color:var(--dark);border-radius:16px;padding:6px 6px 6px 18px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px}#toast button{font-weight:700;min-height:44px;padding:0 14px;color:#0b5f8a}
+@media(max-height:700px){.ph{font-size:38px}.big.long{font-size:18vh}.mid{gap:10px}.tip{font-size:19px}}
+@media(max-height:600px){.ph{font-size:32px}.big{font-size:25vh}main.run{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px;gap:4px}.two button{min-height:54px}}
+@media(max-height:700px){.climb{max-width:150px!important}main{gap:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><main id="m"></main><div id="stage" hidden></div><div id="hint" hidden>Double-tap to skip</div></div>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askt" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="program.js"></script>
+<script src="store.js"></script>
+<script src="art.js"></script>
+<script src="puppy.js"></script>
+<script src="intro.js"></script>
+<script src="walk.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
